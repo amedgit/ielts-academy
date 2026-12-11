@@ -501,3 +501,29 @@ html[dir="rtl"] .blank-row input{text-align:left}
   html[dir="rtl"] #sidebar.open{transform:none}
   html[dir="rtl"] .shell{margin-right:0}
 }
+
+/* ============================================================
+   FRASES DIARIAS
+   ============================================================ */
+.phrase-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.phrase-row:last-child{border-bottom:none}
+.phrase-main{flex:1;min-width:0}
+.phrase-en{font-weight:650;color:var(--txt-strong);direction:ltr;text-align:left}
+.phrase-tr{display:flex;gap:12px;flex-wrap:wrap;margin-top:3px;font-size:.82rem;color:var(--muted)}
+.ptr-fa{font-family:Vazirmatn,Inter,sans-serif}
+.phrase-actions{display:flex;gap:6px;align-items:center;flex:none}
+.icon-btn,.know-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line-soft);background:var(--panel-2);cursor:pointer;font-size:.8rem;color:var(--muted);display:grid;place-items:center;transition:.15s}
+.icon-btn:hover,.know-btn:hover{background:var(--hover);color:var(--txt-strong)}
+.know-btn.done{background:rgba(15,159,112,.12);border-color:rgba(15,159,112,.35);color:var(--acc-txt);font-weight:700}
+.practice-card{border:1px solid var(--line-soft);border-radius:14px;padding:18px;background:var(--surface);margin-top:14px}
+.pc-en{font-size:1.35rem;font-weight:700;color:var(--txt-strong);direction:ltr;text-align:left;margin:12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pc-es{color:var(--txt-2);font-size:.95rem}
+.pc-fa{color:var(--muted);margin-top:4px;font-family:Vazirmatn,Inter,sans-serif}
+.pc-actions{display:flex;gap:8px;flex-wrap:wrap}
+html[dir="rtl"] .phrase-en,html[dir="rtl"] .pc-en{direction:ltr;text-align:left}
+html[dir="rtl"] .phrase-en{text-align:right}
+@media (max-width:560px){
+  .phrase-en{font-size:.95rem}
+  .phrase-tr{font-size:.78rem}
+  .phrase-row{padding:9px 0}
+}

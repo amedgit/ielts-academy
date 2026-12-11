@@ -7,7 +7,7 @@
 const KEY = 'ielts-academy-v1';
 const DEFAULT_STATE = {
   done: {}, srs: {}, quiz: {}, exams: [], draft: '',
-  streak: { last: null, count: 0 }, theme: 'sepia'
+  streak: { last: null, count: 0 }, theme: 'sepia', phrases: {}
 };
 let S = loadState();
 
@@ -535,7 +535,7 @@ function timerControl(btn){
 }
 
 /* ------------------------- navegación ------------------------- */
-const VIEWS = ['inicio','curso','plan','listening','reading','writing','speaking','vocab','gramatica','examen','progreso'];
+const VIEWS = ['inicio','curso','frases','plan','listening','reading','writing','speaking','vocab','gramatica','examen','progreso'];
 const RENDER = {};
 
 function go(view){
@@ -554,7 +554,7 @@ function route(){
   stopPlayer();
   if(isFA()){
     applyI18n($('#main')); applyI18n($('#sidebar')); applyI18n($('.topbar'));
-    if(!['inicio','curso'].includes(name)) addFaNotice(name);
+    if(!['inicio','curso','frases','vocab','progreso'].includes(name)) addFaNotice(name);
   }
   $('#sidebar').classList.remove('open');
   $('#scrim').classList.remove('show');
@@ -623,6 +623,7 @@ function renderHomeFa(){
         <h3>چه چیزی پیدا می‌کنید</h3>
         <ul class="clean">
           <li><b>دورهٔ صفر تا C1</b> در ۶ سطح و ۲۴ درس با صدا.</li>
+          <li><b>۱۰۰۰ عبارت روزمره</b> با صدا و ترجمه.</li>
           <li><b>مسیر آیلتس ۴۸ هفته</b> در چهار مرحله با هدف‌های روشن.</li>
           <li><b>شنیداری واقعی</b> با صدای آمریکایی و متن.</li>
           <li><b>خواندن</b> با سؤال‌های درست/نادرست/ذکر‌نشده و توضیح.</li>
@@ -652,6 +653,7 @@ function renderHomeFa(){
         <button class="chip" data-nav="reading">📖 خواندن</button>
         <button class="chip" data-nav="writing">✍ نوشتن</button>
         <button class="chip" data-nav="speaking">🗣 گفتار</button>
+        <button class="chip" data-nav="frases">💬 ۱۰۰۰ عبارت</button>
       </div>
     </div>
     <div class="card tight">
@@ -720,6 +722,7 @@ RENDER.inicio = () => {
         <h3>Qué vas a encontrar</h3>
         <ul class="clean">
           <li><b>Curso de cero a C1</b> en 6 niveles y 24 unidades con audio.</li>
+          <li><b>1000 frases diarias</b> con audio y traducción español/persa.</li>
           <li><b>Ruta IELTS de 48 semanas</b> en 4 fases con objetivos medibles.</li>
           <li><b>Listening real</b> con voz americana y guion.</li>
           <li><b>Reading</b> con preguntas True/False/Not Given explicadas.</li>
@@ -749,6 +752,7 @@ RENDER.inicio = () => {
         <button class="chip" data-nav="reading">📖 Reading</button>
         <button class="chip" data-nav="writing">✍ Writing</button>
         <button class="chip" data-nav="speaking">🗣 Speaking</button>
+        <button class="chip" data-nav="frases">💬 1000 frases</button>
       </div>
     </div>
     <div class="card tight">
@@ -1467,6 +1471,162 @@ RENDER.vocab = () => {
   if(pendingSession){ pendingSession = false; setTimeout(()=>startSession(10), 60); }
 };
 
+
+/* ============================================================
+   VISTA: 1000 FRASES DIARIAS
+   ============================================================ */
+let phraseSess = null;
+
+function sayPhrase(id){
+  playAudioLines([['assets/audio/phrases/' + id + '.mp3?v=1']], null, 1);
+}
+
+function phraseLearnedCount(){
+  return PHRASES.filter(p => S.phrases && S.phrases[p.id]).length;
+}
+
+function updatePhraseLearned(){
+  const el = $('#phraseLearned');
+  if(el) el.textContent = phraseLearnedCount();
+}
+
+RENDER.frases = () => {
+  const F = isFA();
+  const learned = phraseLearnedCount();
+  const byTheme = {};
+  PHRASES.forEach(p => { (byTheme[p.theme] = byTheme[p.theme] || []).push(p); });
+
+  $('#frases').innerHTML = `
+  <div class="page-head">
+    <div class="kicker">${F ? '۱۰۰۰ عبارت' : '1000 frases'}</div>
+    <h1>${F ? 'عبارات روزمره' : 'Frases de uso diario'}</h1>
+    <p class="lead">${F
+      ? '۱۰۰۰ عبارت کوتاه برای زندگی روزمره در ۲۰ موضوع. هر عبارت به انگلیسی، با ترجمهٔ اسپانیایی و فارسی و صدای آمریکایی.'
+      : '1000 frases cortas para el día a día, en 20 temas. Cada frase en inglés, con traducción al español y al persa, y audio americano.'}</p>
+  </div>
+
+  <div class="grid three" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="n">1000</div><div class="l">${F ? 'عبارت' : 'frases'}</div></div>
+    <div class="stat"><div class="n"><span id="phraseLearned">${learned}</span><small>/1000</small></div><div class="l">${F ? 'یادگرفته' : 'aprendidas'}</div></div>
+    <div class="stat"><div class="n">20</div><div class="l">${F ? 'موضوع' : 'temas'}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between">
+      <div>
+        <h3 style="margin:0">${F ? 'تمرین' : 'Práctica'}</h3>
+        <p class="small muted mb0">${F ? '۱۰ عبارت تصادفی؛ اول انگلیسی را ببین، بعد ترجمه را باز کن.' : '10 frases al azar: primero lee el inglés y luego revela la traducción.'}</p>
+      </div>
+      <button class="btn sm" data-phrase-start>${F ? 'تمرین ۱۰ عبارت' : 'Practicar 10 frases'}</button>
+    </div>
+    <div id="phrasePractice"></div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="gap:10px">
+      <input type="text" id="phraseSearch" class="searchbar" placeholder="${F ? 'جستجو به انگلیسی، اسپانیایی یا فارسی…' : 'Buscar en inglés, español o persa…'}" autocomplete="off">
+      <select id="phraseTheme" class="searchbar">
+        <option value="">${F ? 'همهٔ موضوع‌ها' : 'Todos los temas'}</option>
+        ${PHRASE_THEMES.map(t => `<option value="${t.id}">${F ? t.fa : t.es}</option>`).join('')}
+      </select>
+    </div>
+    <p class="small muted" id="phraseCount" style="margin:10px 0 4px"></p>
+    ${PHRASE_GROUPS.map((g,gi) => `
+      <details class="card-det" data-group="${g.id}" ${gi === 0 ? 'open' : ''}>
+        <summary>${F ? g.fa : g.es}<span class="det-meta"><span class="badge">${g.items.length}</span></span></summary>
+        <div class="details-body" style="padding-top:6px">
+          ${(byTheme[g.id] || []).map(p => `
+            <div class="phrase-row" data-search="${esc((p.en + ' ' + p.es + ' ' + p.fa).toLowerCase())}">
+              <div class="phrase-main">
+                <div class="phrase-en">${p.en}</div>
+                <div class="phrase-tr"><span class="ptr">${p.es}</span><span class="ptr ptr-fa" dir="rtl">${p.fa}</span></div>
+              </div>
+              <div class="phrase-actions">
+                <button class="icon-btn" data-say="${p.id}" title="${F ? 'شنیدن' : 'Escuchar'}">🔊</button>
+                <button class="know-btn ${S.phrases && S.phrases[p.id] ? 'done' : ''}" data-know="${p.id}" title="${F ? 'می‌دانم' : 'Ya la sé'}">✓</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </details>`).join('')}
+  </div>`;
+
+  const search = $('#phraseSearch');
+  const themeSel = $('#phraseTheme');
+  const apply = () => {
+    const q = (search.value || '').toLowerCase().trim();
+    const th = themeSel.value;
+    let visible = 0;
+    $$('#frases details[data-group]').forEach(d => {
+      const matchTheme = !th || d.dataset.group === th;
+      let v = 0;
+      $$('.phrase-row', d).forEach(r => {
+        const ok = matchTheme && (!q || r.dataset.search.includes(q));
+        r.style.display = ok ? '' : 'none';
+        if(ok) v++;
+      });
+      d.style.display = v ? '' : 'none';
+      if(q && v) d.open = true;
+      visible += v;
+    });
+    const c = $('#phraseCount');
+    if(c) c.textContent = F ? `${visible} عبارت نمایش داده می‌شود` : `${visible} frases visibles`;
+  };
+  search.addEventListener('input', apply);
+  themeSel.addEventListener('change', apply);
+  apply();
+};
+
+function startPhrasePractice(){
+  const unknown = PHRASES.filter(p => !(S.phrases && S.phrases[p.id]));
+  const pool = (unknown.length ? unknown : PHRASES).slice();
+  shuffle(pool);
+  phraseSess = { queue: pool.slice(0, 10), done: 0, right: 0, reveal: false };
+  renderPhrasePractice();
+}
+
+function renderPhrasePractice(){
+  const box = $('#phrasePractice');
+  if(!box || !phraseSess) return;
+  const F = isFA();
+  if(!phraseSess.queue.length){
+    box.innerHTML = `<div class="practice-card center">
+      <div style="font-size:1.8rem">🎉</div>
+      <h3 style="margin:6px 0">${F ? 'تمرین تمام شد' : 'Práctica completada'}</h3>
+      <p class="small muted">${F
+        ? `${phraseSess.right} از ${phraseSess.done} را می‌دانستید`
+        : `${phraseSess.right} de ${phraseSess.done} correctas`}</p>
+      <button class="btn sm" data-phrase-start>${F ? 'تمرین دوباره' : 'Practicar otra vez'}</button>
+    </div>`;
+    phraseSess = null;
+    return;
+  }
+  const p = phraseSess.queue[0];
+  const total = phraseSess.done + phraseSess.queue.length;
+  const pct = Math.round(phraseSess.done / Math.max(1,total) * 100);
+  box.innerHTML = `
+    <div class="practice-card">
+      <div class="session-top">
+        <span class="badge">${phraseSess.done + 1}/${total}</span>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="pc-en">${p.en}
+        <button class="icon-btn" data-say="${p.id}" title="${F ? 'شنیدن' : 'Escuchar'}">🔊</button>
+      </div>
+      <div class="pc-tr" ${phraseSess.reveal ? '' : 'style="display:none"'}>
+        <div class="pc-es">${p.es}</div>
+        <div class="pc-fa" dir="rtl">${p.fa}</div>
+      </div>
+      <div class="mt18">
+        ${phraseSess.reveal
+          ? `<div class="pc-actions">
+               <button class="btn ghost sm" data-grade="again">${F ? 'بلد نبودم' : 'No la sabía'}</button>
+               <button class="btn sm" data-grade="know">${F ? 'بلد هستم' : 'La sé'}</button>
+             </div>`
+          : `<button class="btn sm" data-reveal>${F ? 'نمایش ترجمه' : 'Mostrar traducción'}</button>`}
+      </div>
+    </div>`;
+}
+
 /* ============================================================
    VISTA: GRAMÁTICA
    ============================================================ */
@@ -1680,6 +1840,10 @@ RENDER.progreso = () => {
       <div class="prog-row"><span>Dominadas</span><b>${s.mastered}</b></div>
       <div class="bar"><i style="width:${pct(s.mastered,s.total)}%"></i></div>
       <button class="btn ghost sm" data-nav="vocab" style="margin-top:16px">Ir a vocabulario</button>
+      <div class="hr"></div>
+      <div class="prog-row"><span>${t('Frases diarias')}</span><b>${phraseLearnedCount()}/1000</b></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${Math.round(phraseLearnedCount()/1000*100)}%"></i></div>
+      <button class="btn ghost sm" data-nav="frases" style="margin-top:14px">${t('Ver frases')}</button>
     </div>
 
     <div class="card">
@@ -1795,6 +1959,39 @@ document.addEventListener('click', e => {
     if(opt.dataset.exam !== undefined){ handleExamSelect(opt); return; }
     const quizEl = opt.closest('[data-quiz]');
     if(quizEl){ handleQuizClick(opt, quizEl); return; }
+  }
+
+  /* frases diarias */
+  const say = e.target.closest('[data-say]');
+  if(say){ sayPhrase(say.dataset.say); return; }
+  const know = e.target.closest('[data-know]');
+  if(know){
+    const id = know.dataset.know;
+    if(S.phrases[id]) delete S.phrases[id]; else S.phrases[id] = true;
+    know.classList.toggle('done', !!S.phrases[id]);
+    if(S.phrases[id]) touchStreak();
+    save(); updatePhraseLearned();
+    return;
+  }
+  if(e.target.closest('[data-phrase-start]')){ startPhrasePractice(); return; }
+  if(e.target.closest('[data-reveal]')){
+    if(phraseSess){ phraseSess.reveal = true; renderPhrasePractice(); }
+    return;
+  }
+  const grade = e.target.closest('[data-grade]');
+  if(grade && phraseSess){
+    const p = phraseSess.queue.shift();
+    if(grade.dataset.grade === 'know'){
+      S.phrases[p.id] = true;
+      phraseSess.right++;
+    } else if(S.phrases[p.id]) {
+      delete S.phrases[p.id];
+    }
+    phraseSess.done++;
+    phraseSess.reveal = false;
+    if(grade.dataset.grade === 'know') touchStreak();
+    save(); updatePhraseLearned(); renderPhrasePractice();
+    return;
   }
 
   /* inicio de sesión de vocabulario */

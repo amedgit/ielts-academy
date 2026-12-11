@@ -128,6 +128,8 @@ const UI_FA = {
   'Aún no has hecho ningún test. Empieza por una unidad de gramática.': 'هنوز هیچ آزمونی نداده‌اید. با یک درس گرامر شروع کنید.',
   'Historial de simulacros': 'تاریخچهٔ آزمون‌ها',
   'Curso A0→C1': 'دورهٔ A0 تا C1',
+  'Frases diarias': 'عبارات روزمره',
+  'Ver frases': 'دیدن عبارات',
   'Gramática': 'گرامر',
   'Reading': 'خواندن',
   'Listening': 'شنیداری',

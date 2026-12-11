@@ -27,6 +27,7 @@ Y entra en <http://localhost:8080>.
 | **Reading** | 2 textos académicos con preguntas True/False/Not Given y MCQ explicadas |
 | **Writing** | Task 1 y Task 2: estructura, lenguaje, modelos banda 7.5, checklist y zona de práctica con cronómetro |
 | **Speaking** | Part 1/2/3, tarjetas con cronómetro, respuestas modelo y pronunciación |
+| **Frases diarias** | 1000 frases en 20 temas con traducción español/persa, audio americano, buscador y modo de práctica |
 | **Vocabulario** | 60 palabras académicas con repetición espaciada (SRS) y lista buscable |
 | **Gramática** | 8 unidades A2–C1 con teoría y test de 5 preguntas |
 | **Simulacro** | 20 preguntas cronometradas con banda orientativa e historial |
@@ -44,7 +45,7 @@ Regla: **30 minutos diarios > 6 horas el domingo**. La racha cuenta los días en
 ## Detalles técnicos
 
 - HTML + CSS + JavaScript puro. Sin build, sin dependencias.
-- **Audios pregrabados** en `assets/audio/`: 27 líneas de listening, 10 modelos, 60 palabras, y 159 audios del curso (24 unidades + 135 palabras). Voces **neuronales americanas (en-US)**: Aria (femenina) y Guy (masculina) en los diálogos. Suenan siempre, sin depender de las voces del sistema, y la velocidad se ajusta con el control.
+- **Audios pregrabados** en `assets/audio/`: 27 líneas de listening, 10 modelos, 60 palabras, 159 audios del curso y 1000 frases diarias (~1300 archivos). Voces **neuronales americanas (en-US)**: Aria (femenina) y Guy (masculina) en los diálogos. Suenan siempre, sin depender de las voces del sistema, y la velocidad se ajusta con el control.
   - Los MP3 se generaron con la voz de Google Translate (uso personal/educativo) y se sirven en local: no hay llamadas a Internet al reproducir.
 - **Tres temas**: sepia (por defecto, tipo papel), claro y oscuro. Selector en la barra superior; la preferencia se guarda en el navegador.
 - Fuentes de Google Fonts con fallback a fuentes del sistema (funciona sin internet).
